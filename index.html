@@ -4,131 +4,113 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.5.7/dist/livekit-client.umd.min.js"></script>
 <title>App</title>
 <style>
-:root{--bg:#0e1118;--card:#171b26;--card2:#1e2331;--line:#262c3d;--txt:#eef0f6;--sub:#8b93a7;
---a:#6c8cff;--a2:#8f6cff;--ok:#3ecf9a;--bad:#ff6b7a;--r:20px}
+:root{--bg:#0f1420;--card:#171d2d;--c2:#1e2538;--line:#262e44;--txt:#eef0f6;--sub:#8b93a7;--a:#6c8cff;--a2:#8f6cff;--ok:#3ecf9a;--bad:#ef4b5f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
-body{background:var(--bg);color:var(--txt);font-family:system-ui,Vazirmatn,Tahoma,sans-serif;
-height:100vh;overflow:hidden;padding-top:env(safe-area-inset-top)}
-.view{display:none;height:calc(100vh - 78px - env(safe-area-inset-top));overflow-y:auto;padding:18px 16px 24px;animation:in .25s}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,Vazirmatn,Tahoma,sans-serif;height:100vh;overflow:hidden;padding-top:env(safe-area-inset-top)}
+.view{display:none;height:calc(100vh - 74px - env(safe-area-inset-top));overflow-y:auto;padding:18px 16px 24px}
 .view.on{display:block}
-@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 h1{font-size:22px;margin-bottom:4px}h2{font-size:15px;margin:22px 0 10px;color:var(--sub);font-weight:600}
 .sub{color:var(--sub);font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
-.hero{background:linear-gradient(135deg,#27325f,#3a2b69);border:0;padding:18px;position:relative;overflow:hidden}
-.hero b{font-size:26px;display:block;margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+.hero{background:linear-gradient(135deg,#27325f,#3a2b69);border:0;padding:18px;margin-top:16px}
+.hero b{font-size:26px;display:block;margin:6px 0 14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.game{display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:.15s}
+.game{display:flex;flex-direction:column;gap:6px;cursor:pointer}
 .game:active{transform:scale(.97)}
-.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--card2)}
-.btn{border:0;border-radius:14px;padding:13px 16px;font-size:15px;font-weight:600;color:#fff;
-background:linear-gradient(135deg,var(--a),var(--a2));width:100%;cursor:pointer}
-.btn.ghost{background:var(--card2);color:var(--txt)}.btn.red{background:var(--bad)}
-.btn:active{opacity:.85}
-input{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:13px;color:var(--txt);font-size:15px;outline:0}
+.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--c2)}
+.btn{border:0;border-radius:14px;padding:13px 16px;font-size:15px;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--a),var(--a2));width:100%;cursor:pointer}
+.btn.g{background:var(--c2);color:var(--txt)}
+input{width:100%;background:var(--c2);border:1px solid var(--line);border-radius:14px;padding:13px;color:var(--txt);font-size:15px;outline:0}
 input:focus{border-color:var(--a)}
 .row{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line);cursor:pointer}
-.row:last-child{border:0}.row .grow{flex:1}
-.chev{color:var(--sub)}
-.tabs{position:fixed;bottom:0;left:0;right:0;height:78px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));
-background:rgba(23,27,38,.92);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;gap:6px}
-.tab{flex:1;border:0;background:none;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;border-radius:16px}
+.row:last-child{border:0}.grow{flex:1}
+.tabs{position:fixed;bottom:0;left:0;right:0;height:74px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:rgba(23,29,45,.95);border-top:1px solid var(--line);display:flex;gap:6px;z-index:5}
+.tab{flex:1;border:0;background:none;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;border-radius:16px}
 .tab span{font-size:22px}.tab.on{color:var(--a);background:rgba(108,140,255,.12)}
-.avatar{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--a2));display:grid;place-items:center;
-font-size:36px;overflow:hidden;margin:0 auto;position:relative}
+.avatar{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--a2));display:grid;place-items:center;font-size:36px;overflow:hidden;margin:0 auto}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .stat{text-align:center}.stat b{font-size:20px;display:block}
-.sw{width:46px;height:28px;border-radius:20px;background:var(--line);position:relative;transition:.2s}
+.sw{width:46px;height:28px;border-radius:20px;background:var(--line);position:relative}
 .sw::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
 .sw.on{background:var(--ok)}.sw.on::after{right:21px}
-.vhero{text-align:center;padding:26px 16px;background:radial-gradient(circle at 50% 0,rgba(143,108,255,.35),transparent 70%),var(--card)}
-.pulse{width:92px;height:92px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:40px;
-background:linear-gradient(135deg,var(--a),var(--a2));box-shadow:0 0 0 0 rgba(108,140,255,.5);animation:p 2.4s infinite}
-@keyframes p{70%{box-shadow:0 0 0 26px rgba(108,140,255,0)}100%{box-shadow:0 0 0 0 rgba(108,140,255,0)}}
-.peers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
-.peer{text-align:center;padding:12px 6px;background:var(--card);border:1px solid var(--line);border-radius:18px;font-size:12px}
-.peer .avatar{width:54px;height:54px;font-size:22px;margin-bottom:6px}
-.peer.mute .avatar{filter:grayscale(1);opacity:.6}
-.ctrl{display:flex;gap:10px;justify-content:center;margin:6px 0 14px}
-.cbtn{width:56px;height:56px;border-radius:50%;border:0;background:var(--card2);color:#fff;font-size:22px}
-.cbtn.red{background:var(--bad)}.cbtn.off{background:#3a2330}
-.chat{display:flex;flex-direction:column;height:260px;padding:0;overflow:hidden}
-.msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.m{max-width:80%;padding:8px 12px;border-radius:16px;background:var(--card2);font-size:14px;word-break:break-word}
-.m small{display:block;color:var(--a);font-size:11px;margin-bottom:2px}
-.m.me{align-self:flex-start;background:linear-gradient(135deg,var(--a),var(--a2))}.m.me small{color:#dfe4ff}
-.send{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
-.send button{width:48px;border:0;border-radius:14px;background:var(--a);color:#fff;font-size:18px}
-#game-ov{position:fixed;inset:0;background:var(--bg);z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
-.orb{width:190px;height:190px;border-radius:50%;border:0;font-size:70px;background:radial-gradient(circle at 30% 30%,#9db3ff,var(--a2));
-box-shadow:0 12px 50px rgba(108,140,255,.45);transition:transform .06s;user-select:none}
+.vhero{text-align:center;padding:26px 16px}
+.pulse{width:92px;height:92px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:40px;background:linear-gradient(135deg,var(--a),var(--a2));animation:p 2.4s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(108,140,255,.5)}70%{box-shadow:0 0 0 26px rgba(108,140,255,0)}100%{box-shadow:0 0 0 0 rgba(108,140,255,0)}}
+#rm{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between}
+.top b{display:block;font-size:15px;text-align:center}.top span{color:var(--sub);font-size:12px}
+.ic{width:38px;height:38px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:17px;cursor:pointer}
+.mem{display:flex;gap:12px;overflow-x:auto;padding:16px 4px 10px;scrollbar-width:none;flex-shrink:0}
+.mem::-webkit-scrollbar{display:none}
+.m{flex:0 0 auto;width:58px;text-align:center;color:#a5adc0;font-size:11px;position:relative}
+.m i{width:52px;height:52px;border-radius:50%;margin:0 auto 4px;font-style:normal;display:grid;place-items:center;font-size:19px;color:#0f1420;outline:2px solid transparent;outline-offset:2px;transition:.2s}
+.m.sp i{outline-color:var(--ok)}
+.m .mu{position:absolute;top:34px;right:2px;font-size:11px;background:var(--c2);border-radius:50%;width:18px;height:18px;line-height:18px}
+#vb{display:none;position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;margin:6px 0;flex-shrink:0}
+#vp{width:100%;height:100%}
+#vb .x{position:absolute;top:6px;left:6px;z-index:2;border:0;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff}
+#wp{display:none;background:var(--card);border-radius:14px;padding:8px;margin:6px 0;max-height:240px;overflow-y:auto;flex-shrink:0}
+.sr{display:flex;gap:8px}.sr button{width:46px;border:0;border-radius:12px;background:var(--a);color:#fff;font-size:17px}
+.rs{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
+.rs img{width:80px;height:46px;border-radius:8px;object-fit:cover}
+.feed{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;overflow:hidden;padding:6px 0}
+.msg{align-self:flex-start;max-width:80%;background:rgba(30,37,56,.92);border-radius:14px;padding:6px 10px 9px;position:relative;font-size:14px;word-break:break-word;animation:in .25s,out .3s 4.7s forwards}
+.msg small{display:block;font-size:11px;margin-bottom:1px}
+.tm{position:absolute;left:8px;right:8px;bottom:3px;height:2px;border-radius:2px;background:var(--a);transform-origin:right;animation:shr 5s linear forwards}
+@keyframes shr{to{transform:scaleX(0)}}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@keyframes out{to{opacity:0}}
+.inp{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:24px;padding:4px 4px 4px 4px;margin-bottom:10px;flex-shrink:0}
+.inp input{background:none;border:0;padding:10px 12px}
+.inp button{width:38px;height:38px;border:0;border-radius:50%;background:var(--a);color:#fff;font-size:16px}
+.bar{display:flex;align-items:center;justify-content:center;gap:22px;flex-shrink:0}
+.b1,.b2,.b3{border:0;border-radius:50%;display:grid;place-items:center;color:#fff}
+.b1{width:48px;height:48px;background:var(--card);font-size:22px}
+.b2{width:64px;height:64px;background:#2d6bff;font-size:28px}.b2.off{background:var(--card)}
+.b3{width:48px;height:48px;background:var(--bad)}
+#game-ov{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+.orb{width:190px;height:190px;border-radius:50%;border:0;font-size:70px;background:radial-gradient(circle at 30% 30%,#9db3ff,var(--a2));transition:transform .06s;user-select:none}
 .orb:active{transform:scale(.93)}
-.toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);
-padding:10px 18px;border-radius:14px;font-size:13px;z-index:20;display:none}
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--c2);border:1px solid var(--line);padding:10px 18px;border-radius:14px;font-size:13px;z-index:50;display:none}
 </style>
 </head>
 <body>
 
-<!-- HOME -->
 <section class="view on" id="home">
   <h1>سلام <span id="hName"></span> 👋</h1>
   <p class="sub">امروز چه کاری انجام بدیم؟</p>
-  <div class="card hero" style="margin-top:16px">
+  <div class="card hero">
     <span class="sub" style="color:#c9d0ff">بهترین امتیاز تو</span><b id="hScore">0</b>
-    <button class="btn" style="margin-top:14px;background:rgba(255,255,255,.18)" onclick="startGame()">⚡ شروع بازی سریع</button>
+    <button class="btn" style="background:rgba(255,255,255,.18)" onclick="startGame()">⚡ شروع بازی سریع</button>
   </div>
-
   <h2>دسته‌بندی‌ها</h2>
   <div class="grid">
-    <div class="card game" onclick="go('voice')"><div class="ico">🎙️</div><b>اتاق صوتی</b><span class="sub">گفتگوی زنده</span></div>
+    <div class="card game" onclick="go('voice')"><div class="ico">🎙️</div><b>اتاق صوتی</b><span class="sub">ویس‌چت و فیلم</span></div>
     <div class="card game" onclick="startGame()"><div class="ico">🎮</div><b>بازی‌ها</b><span class="sub">کسب امتیاز</span></div>
-    <div class="card game" onclick="toast('به‌زودی 🎬')"><div class="ico">🎬</div><b>سرگرمی</b><span class="sub">به‌زودی</span></div>
-    <div class="card game" onclick="go('settings')"><div class="ico">🏆</div><b>رتبه‌بندی</b><span class="sub">پروفایل من</span></div>
+    <div class="card game" onclick="go('voice')"><div class="ico">🎬</div><b>تماشای مشترک</b><span class="sub">با دوستان</span></div>
+    <div class="card game" onclick="go('settings')"><div class="ico">🏆</div><b>پروفایل</b><span class="sub">امتیازها</span></div>
   </div>
-
   <h2>بازی‌های معروف تلگرام</h2>
   <div id="famous" class="grid"></div>
 </section>
 
-<!-- VOICE -->
 <section class="view" id="voice">
-  <div id="lobby">
-    <div class="card vhero">
-      <div class="pulse">🎙️</div>
-      <h1>اتاق صوتی</h1>
-      <p class="sub" style="margin-bottom:18px">با دوستات صحبت کن، بدون محدودیت</p>
-      <button class="btn" onclick="createRoom()">➕ ساخت اتاق جدید</button>
-    </div>
-    <h2>ورود با کد یا لینک</h2>
-    <div class="card" style="display:flex;gap:8px">
-      <input id="joinId" placeholder="کد اتاق را وارد کن" dir="ltr">
-      <button class="btn" style="width:90px" onclick="joinRoom($('joinId').value.trim())">ورود</button>
-    </div>
+  <div class="card vhero">
+    <div class="pulse">🎙️</div>
+    <h1>اتاق صوتی</h1>
+    <p class="sub" style="margin-bottom:18px">تا ۳۰ نفر، چت، و تماشای فیلم با هم</p>
+    <button class="btn" onclick="createRoom()">➕ ساخت اتاق جدید</button>
   </div>
-
-  <div id="room" style="display:none">
-    <div class="card" style="display:flex;align-items:center;gap:10px">
-      <div class="grow" style="flex:1"><b>🔴 اتاق زنده</b><div class="sub" id="rid" dir="ltr"></div></div>
-      <button class="btn ghost" style="width:auto" onclick="shareRoom()">🔗 دعوت</button>
-    </div>
-    <div class="peers" id="peers"></div>
-    <div class="ctrl">
-      <button class="cbtn" id="muteBtn" onclick="toggleMute()">🎤</button>
-      <button class="cbtn" onclick="copyLink()">📋</button>
-      <button class="cbtn red" onclick="leaveRoom()">📞</button>
-    </div>
-    <div class="card chat">
-      <div class="msgs" id="msgs"></div>
-      <div class="send"><input id="chatIn" placeholder="پیام..." onkeydown="if(event.key==='Enter')sendChat()">
-      <button onclick="sendChat()">➤</button></div>
-    </div>
+  <h2>ورود با کد اتاق</h2>
+  <div class="card" style="display:flex;gap:8px">
+    <input id="joinId" placeholder="کد اتاق" dir="ltr">
+    <button class="btn" style="width:90px" onclick="joinRoom($('joinId').value.trim())">ورود</button>
   </div>
 </section>
 
-<!-- SETTINGS -->
 <section class="view" id="settings">
   <div class="card" style="text-align:center">
     <div class="avatar" id="pAv" onclick="$('avIn').click()"></div>
@@ -141,27 +123,45 @@ padding:10px 18px;border-radius:14px;font-size:13px;z-index:20;display:none}
       <div class="stat"><b id="sGames">0</b><span class="sub">تعداد بازی</span></div>
     </div>
   </div>
-
   <h2>تنظیمات</h2>
   <div class="card" style="padding:0">
     <div class="row" onclick="tog('haptic')"><span>📳</span><span class="grow">لرزش</span><div class="sw" id="sw-haptic"></div></div>
   </div>
-
   <h2>پشتیبانی</h2>
   <div class="card" style="padding:0">
-    <div class="row" onclick="tg.openTelegramLink('https://t.me/'+SUPPORT)"><span>💬</span><span class="grow">ارتباط با پشتیبانی</span><span class="chev">‹</span></div>
-    <div class="row" onclick="tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent('https://t.me/'+BOT))"><span>📢</span><span class="grow">دعوت دوستان</span><span class="chev">‹</span></div>
-    <div class="row" onclick="toast('نسخه 1.0.0')"><span>ℹ️</span><span class="grow">درباره اپ</span><span class="chev">‹</span></div>
+    <div class="row" onclick="tg.openTelegramLink('https://t.me/'+SUPPORT)"><span>💬</span><span class="grow">ارتباط با پشتیبانی</span></div>
+    <div class="row" onclick="tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent('https://t.me/'+BOT))"><span>📢</span><span class="grow">دعوت دوستان</span></div>
+    <div class="row" onclick="toast('نسخه 3.0.0')"><span>ℹ️</span><span class="grow">درباره اپ</span></div>
   </div>
-  <button class="btn ghost" style="margin-top:16px" onclick="if(confirm('همه اطلاعات پاک شود؟')){localStorage.clear();location.reload()}">🗑 بازنشانی اطلاعات</button>
+  <button class="btn g" style="margin-top:16px" onclick="if(confirm('همه اطلاعات پاک شود؟')){localStorage.clear();location.reload()}">🗑 بازنشانی اطلاعات</button>
 </section>
 
-<!-- GAME -->
+<div id="rm">
+  <div class="top">
+    <div class="ic" onclick="copyLink()">📋</div>
+    <div><b id="rt"></b><span id="cnt"></span></div>
+    <div class="ic" onclick="shareRoom()">🔗</div>
+  </div>
+  <div class="mem" id="mem"></div>
+  <div id="vb"><div id="vp"></div><button class="x" onclick="closeVideo()">✕</button></div>
+  <div id="wp">
+    <div class="sr"><input id="q" placeholder="اسم فیلم یا لینک یوتیوب / mp4" onkeydown="if(event.key==='Enter')doSearch()"><button onclick="doSearch()">🔍</button></div>
+    <div id="res"></div>
+  </div>
+  <div class="feed" id="feed"></div>
+  <div class="inp"><input id="chatIn" placeholder="پیام بنویس..." onkeydown="if(event.key==='Enter')sendChat()"><button onclick="sendChat()">➤</button></div>
+  <div class="bar">
+    <button class="b1" onclick="toggleWatch()">🎬</button>
+    <button class="b2" id="mb" onclick="toggleMic()">🎤</button>
+    <button class="b3" onclick="leaveRoom()"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 0 1-.29-.7c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></button>
+  </div>
+</div>
+
 <div id="game-ov">
   <div class="sub">زمان: <b id="gT">20</b> ثانیه</div>
   <div style="font-size:54px;font-weight:700" id="gS">0</div>
   <button class="orb" id="orb">⚡</button>
-  <button class="btn ghost" style="width:160px" onclick="endGame(true)">خروج</button>
+  <button class="btn g" style="width:160px" onclick="endGame(true)">خروج</button>
 </div>
 
 <nav class="tabs">
@@ -170,37 +170,37 @@ padding:10px 18px;border-radius:14px;font-size:13px;z-index:20;display:none}
   <button class="tab" data-v="settings"><span>⚙️</span>تنظیمات</button>
 </nav>
 <div class="toast" id="toast"></div><script>
-/* ======== این سه تا را با اطلاعات خودت عوض کن ======== */
-const BOT="your_bot";          // یوزرنیم ربات بدون @
-const APP="app";               // شورت‌نیم مینی‌اپ در BotFather
-const SUPPORT="YOUR_SUPPORT";  // آیدی تلگرام پشتیبانی بدون @
-/* ==================================================== */
+/* ======== این‌ها را با اطلاعات خودت عوض کن ======== */
+const BOT="your_bot";                              // یوزرنیم ربات بدون @
+const APP="app";                                   // شورت‌نیم مینی‌اپ
+const SUPPORT="YOUR_SUPPORT";                      // آیدی پشتیبانی بدون @
+const WS_URL="wss://YOUR-PROJECT.livekit.cloud";   // از LiveKit
+const TOKEN_URL="https://YOUR-WORKER.workers.dev"; // آدرس Worker
+const YT_KEY="";                                   // کلید YouTube (اختیاری، برای جستجو)
+/* ================================================ */
 
-const tg=Telegram.WebApp; tg.ready(); tg.expand();
-try{tg.setHeaderColor('#0e1118');tg.setBackgroundColor('#0e1118')}catch(e){}
+const tg=Telegram.WebApp;tg.ready();tg.expand();
+try{tg.setHeaderColor('#0f1420');tg.setBackgroundColor('#0f1420')}catch(e){}
 const $=id=>document.getElementById(id);
 const tu=tg.initDataUnsafe?.user||{};
+const LK=LivekitClient;
 
-/* ---------- state ---------- */
-let S=Object.assign({name:tu.first_name||'کاربر',avatar:'',best:0,games:0,haptic:true},
-  JSON.parse(localStorage.getItem('app')||'{}'));
+let S=Object.assign({name:tu.first_name||'کاربر',avatar:'',best:0,games:0,haptic:true},JSON.parse(localStorage.getItem('app')||'{}'));
 const save=()=>localStorage.setItem('app',JSON.stringify(S));
 const hap=t=>{if(S.haptic)try{tg.HapticFeedback.impactOccurred(t||'light')}catch(e){}};
-function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2000)}
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function avatarHTML(a,n){return a?`<img src="${a}">`:esc((n||'?')[0])}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const col=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return `hsl(${h},60%,72%)`};
 
-/* ---------- nav ---------- */
 function go(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));hap()}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.v));
 
-/* ---------- render ---------- */
 function render(){
   $('hName').textContent=S.name;$('hScore').textContent=S.best;
   $('sBest').textContent=S.best;$('sGames').textContent=S.games;
-  $('pAv').innerHTML=avatarHTML(S.avatar,S.name);$('nameIn').value=S.name;
-  $('sw-haptic').classList.toggle('on',S.haptic);
+  $('pAv').innerHTML=S.avatar?`<img src="${S.avatar}">`:esc(S.name[0]||'?');
+  $('nameIn').value=S.name;$('sw-haptic').classList.toggle('on',S.haptic);
 }
 function tog(k){S[k]=!S[k];save();render()}
 function saveName(){const v=$('nameIn').value.trim();if(!v)return toast('نام خالی است');S.name=v;save();render();toast('ذخیره شد ✅')}
@@ -209,14 +209,12 @@ $('avIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileRe
     const x=c.getContext('2d'),s=Math.min(im.width,im.height);
     x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);S.avatar=c.toDataURL('image/jpeg',.8);save();render()};im.src=r.result};r.readAsDataURL(f)};
 
-/* ---------- famous games ---------- */
 [['🐹','Hamster Kombat','hamster_kombat_bot'],['🪙','Notcoin','notcoin_bot'],['🐱','Catizen','catizenbot'],
  ['🌸','Blum','BlumCryptoBot'],['👆','TapSwap','tapswap_bot'],['❌','X Empire','empirebot']]
 .forEach(([i,n,u])=>{const d=document.createElement('div');d.className='card game';
   d.innerHTML=`<div class="ico">${i}</div><b>${n}</b><span class="sub">باز کردن در تلگرام</span>`;
   d.onclick=()=>tg.openTelegramLink('https://t.me/'+u);$('famous').appendChild(d)});
 
-/* ---------- tap game ---------- */
 let gs=0,gt=20,gi;
 function startGame(){gs=0;gt=20;$('gS').textContent=0;$('gT').textContent=gt;$('game-ov').style.display='flex';
   clearInterval(gi);gi=setInterval(()=>{$('gT').textContent=--gt;if(gt<=0)endGame()},1000)}
@@ -224,56 +222,130 @@ $('orb').onclick=()=>{gs++;$('gS').textContent=gs;hap('light')};
 function endGame(quit){clearInterval(gi);$('game-ov').style.display='none';
   if(quit&&gt>0)return;S.games++;if(gs>S.best){S.best=gs;toast('🎉 رکورد جدید: '+gs)}else toast('امتیاز: '+gs);save();render()}
 
-/* ---------- voice room (WebRTC via PeerJS) ---------- */
-let peer,stream,conns={},users={},isHost=false,roomId='';
-const rtcCfg={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]}};
-async function mic(){if(stream)return true;
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});return true}
-  catch(e){toast('دسترسی میکروفون داده نشد');return false}}
-function showRoom(){$('lobby').style.display='none';$('room').style.display='block';$('rid').textContent=roomId;renderPeers()}
-async function createRoom(){if(!await mic())return;roomId='r'+Math.random().toString(36).slice(2,8);isHost=true;
-  peer=new Peer(roomId,rtcCfg);setup();peer.on('open',showRoom);peer.on('error',e=>toast('خطا: '+e.type))}
-async function joinRoom(id){if(!id)return;if(!await mic())return;roomId=id;isHost=false;
-  peer=new Peer(rtcCfg);setup();
-  peer.on('open',()=>{showRoom();link(id)});peer.on('error',e=>toast('اتاق پیدا نشد'))}
-function setup(){
-  peer.on('connection',c=>wire(c));
-  peer.on('call',c=>{c.answer(stream);c.on('stream',s=>play(c.peer,s))});
-}
-function link(id){if(conns[id]||id===peer.id)return;const c=peer.connect(id);wire(c);
-  const call=peer.call(id,stream);call.on('stream',s=>play(id,s))}
-function wire(c){
-  c.on('open',()=>{conns[c.peer]=c;
-    c.send({t:'hi',name:S.name,avatar:S.avatar,muted:false});
-    if(isHost)c.send({t:'peers',list:Object.keys(conns).filter(x=>x!==c.peer)})});
-  c.on('data',d=>{
-    if(d.t==='hi'){users[c.peer]={name:d.name,avatar:d.avatar,muted:d.muted};renderPeers();sys(d.name+' وارد شد')}
-    if(d.t==='peers')d.list.forEach(link);
-    if(d.t==='chat')addMsg(d.name,d.text,false);
-    if(d.t==='mute'&&users[c.peer]){users[c.peer].muted=d.m;renderPeers()}});
-  c.on('close',()=>{const u=users[c.peer];if(u)sys(u.name+' خارج شد');delete conns[c.peer];delete users[c.peer];
-    document.getElementById('au'+c.peer)?.remove();renderPeers()});
-}
-function play(id,s){if(document.getElementById('au'+id))return;const a=document.createElement('audio');
-  a.id='au'+id;a.srcObject=s;a.autoplay=true;a.playsInline=true;document.body.appendChild(a)}
-function renderPeers(){const all=[{name:S.name+' (من)',avatar:S.avatar,muted:!stream?.getAudioTracks()[0]?.enabled},...Object.values(users)];
-  $('peers').innerHTML=all.map(u=>`<div class="peer ${u.muted?'mute':''}"><div class="avatar">${avatarHTML(u.avatar,u.name)}</div>${esc(u.name)}</div>`).join('')}
-function toggleMute(){const t=stream.getAudioTracks()[0];t.enabled=!t.enabled;
-  $('muteBtn').textContent=t.enabled?'🎤':'🔇';$('muteBtn').classList.toggle('off',!t.enabled);
-  broadcast({t:'mute',m:!t.enabled});renderPeers();hap()}
-function broadcast(d){Object.values(conns).forEach(c=>c.open&&c.send(d))}
-function sendChat(){const v=$('chatIn').value.trim();if(!v)return;broadcast({t:'chat',name:S.name,text:v});addMsg(S.name,v,true);$('chatIn').value=''}
-function addMsg(n,t,me){const d=document.createElement('div');d.className='m'+(me?' me':'');
-  d.innerHTML=`<small>${esc(n)}</small>${esc(t)}`;$('msgs').appendChild(d);$('msgs').scrollTop=1e9}
-function sys(t){const d=document.createElement('div');d.className='sub';d.style.textAlign='center';d.textContent=t;$('msgs').appendChild(d)}
-const inviteLink=()=>`https://t.me/${BOT}/${APP}?startapp=${roomId}`;
-function shareRoom(){tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(inviteLink())+'&text='+encodeURIComponent('بیا تو اتاق صوتی من 🎙️'))}
-function copyLink(){navigator.clipboard?.writeText(inviteLink());toast('لینک کپی شد ✅')}
-function leaveRoom(){Object.values(conns).forEach(c=>c.close());peer?.destroy();stream?.getTracks().forEach(t=>t.stop());
-  stream=null;conns={};users={};document.querySelectorAll('audio').forEach(a=>a.remove());
-  $('msgs').innerHTML='';$('room').style.display='none';$('lobby').style.display='block'}
+/* ================= VOICE ================= */
+let lk=null,roomId='',cur=null,vEl=null,yt=null,applying=false;
+const enc=new TextEncoder(),dec=new TextDecoder();
+const uid=()=>{if(tu.id)return 'u'+tu.id;let i=localStorage.getItem('uid');
+  if(!i){i='g'+Math.random().toString(36).slice(2,10);localStorage.setItem('uid',i)}return i};
+const invite=()=>`https://t.me/${BOT}/${APP}?startapp=${roomId}`;
+function send(o,to){if(lk)lk.localParticipant.publishData(enc.encode(JSON.stringify(o)),{reliable:true,destinationIdentities:to})}
 
-/* ---------- boot ---------- */
+function createRoom(){joinRoom('r'+Math.random().toString(36).slice(2,9))}
+async function joinRoom(id){
+  id=(id||'').replace(/[^a-zA-Z0-9_-]/g,'');
+  if(!id)return toast('کد نامعتبر است');
+  if(lk)return;
+  try{
+    toast('در حال اتصال...');
+    const r=await fetch(`${TOKEN_URL}?room=${id}&name=${encodeURIComponent(S.name)}&id=${uid()}`);
+    const {token}=await r.json();
+    lk=new LK.Room({adaptiveStream:true,dynacast:true,audioCaptureDefaults:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    bind(lk);
+    await lk.connect(WS_URL,token);
+    roomId=id;$('rm').style.display='flex';$('rt').textContent='اتاق '+id;
+    try{await lk.startAudio()}catch(e){}
+    try{await lk.localParticipant.setMicrophoneEnabled(true)}catch(e){toast('میکروفون در دسترس نیست؛ فقط شنونده‌ای')}
+    peers();micUI();
+  }catch(e){toast('اتصال ناموفق بود');try{lk&&lk.disconnect()}catch(_){}lk=null}
+}
+function bind(r){
+  const E=LK.RoomEvent;
+  r.on(E.TrackSubscribed,(t,pub,p)=>{if(t.kind==='audio'){const el=t.attach();document.body.appendChild(el)}});
+  r.on(E.TrackUnsubscribed,t=>t.detach().forEach(e=>e.remove()));
+  r.on(E.ParticipantConnected,p=>{addMsg('•',(p.name||'کاربر')+' وارد شد');peers();
+    if(cur)send({t:'watch',v:cur,time:vTime()},[p.identity])});
+  r.on(E.ParticipantDisconnected,p=>{addMsg('•',(p.name||'کاربر')+' خارج شد');peers()});
+  r.on(E.ActiveSpeakersChanged,peers);
+  r.on(E.TrackMuted,peers);r.on(E.TrackUnmuted,peers);
+  r.on(E.DataReceived,(pl,p)=>{try{const d=JSON.parse(dec.decode(pl));
+    if(d.t==='chat')addMsg(p?.name||'کاربر',d.text,p?.identity);
+    if(d.t==='watch'){if(!(cur&&JSON.stringify(cur)===JSON.stringify(d.v))){cur=d.v;showVideo(d.v,d.time)}}
+    if(d.t==='ctl')applyCtl(d);
+    if(d.t==='stop')closeVideo(true)}catch(e){}});
+  r.on(E.Disconnected,()=>{if(lk)cleanup()});
+}
+function peers(){
+  if(!lk)return;
+  const me=lk.localParticipant,all=[me,...lk.remoteParticipants.values()];
+  $('cnt').textContent=all.length+' نفر';
+  $('mem').innerHTML=all.map(p=>`<div class="m ${p.isSpeaking?'sp':''}"><i style="background:${col(p.identity)}">${esc((p.name||'?')[0])}</i>${esc((p.name||'?').slice(0,8))}${p===me?' (من)':''}${p.isMicrophoneEnabled?'':'<span class="mu">🔇</span>'}</div>`).join('');
+}
+function micUI(){const on=lk&&lk.localParticipant.isMicrophoneEnabled;
+  $('mb').classList.toggle('off',!on);$('mb').textContent=on?'🎤':'🔇'}
+async function toggleMic(){
+  if(!lk)return;
+  try{await lk.localParticipant.setMicrophoneEnabled(!lk.localParticipant.isMicrophoneEnabled)}catch(e){toast('میکروفون در دسترس نیست')}
+  micUI();peers();hap();
+}
+
+/* چت شناور: بعد ۵ ثانیه حذف می‌شود */
+function addMsg(n,t,id){
+  const f=$('feed'),d=document.createElement('div');d.className='msg';
+  d.innerHTML=`<small style="color:${col(id||n)}">${esc(n)}</small>${esc(t)}<div class="tm"></div>`;
+  f.appendChild(d);while(f.children.length>6)f.firstChild.remove();
+  setTimeout(()=>d.remove(),5000);
+}
+function sendChat(){
+  const v=$('chatIn').value.trim();if(!v||!lk)return;
+  send({t:'chat',text:v.slice(0,300)});addMsg(S.name,v,uid());$('chatIn').value='';
+}
+
+/* تماشای مشترک */
+let ytq=[];
+function loadYT(cb){
+  if(window.YT&&YT.Player)return cb();
+  ytq.push(cb);
+  if(!window._ytl){window._ytl=1;
+    window.onYouTubeIframeAPIReady=()=>{ytq.forEach(f=>f());ytq=[]};
+    const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}
+}
+function toggleWatch(){const w=$('wp');w.style.display=w.style.display==='block'?'none':'block'}
+const yid=s=>{const m=s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/)||s.match(/^([\w-]{11})$/);return m&&m[1]};
+async function doSearch(){
+  const q=$('q').value.trim();if(!q)return;
+  const id=yid(q);if(id)return play({k:'yt',id});
+  if(/^https?:\/\/\S+\.(mp4|webm|m3u8)(\?\S*)?$/i.test(q))return play({k:'mp4',url:q});
+  if(!YT_KEY)return toast('برای جستجو کلید YouTube لازم است. فعلاً لینک بذار');
+  try{
+    const r=await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=10&q='+encodeURIComponent(q)+'&key='+YT_KEY);
+    const j=await r.json();if(j.error)throw 0;
+    $('res').innerHTML=j.items.map(v=>`<div class="rs" data-id="${v.id.videoId}"><img src="${v.snippet.thumbnails.default.url}"><span>${esc(v.snippet.title)}</span></div>`).join('')||'<p class="sub">چیزی پیدا نشد</p>';
+    $('res').querySelectorAll('.rs').forEach(e=>e.onclick=()=>play({k:'yt',id:e.dataset.id}));
+  }catch(e){toast('جستجو ناموفق بود')}
+}
+function play(v){cur=v;send({t:'watch',v,time:0});showVideo(v,0);$('wp').style.display='none'}
+function vTime(){try{return vEl?vEl.currentTime:(yt&&yt.getCurrentTime?yt.getCurrentTime():0)}catch(e){return 0}}
+function ctl(a){if(applying)return;send({t:'ctl',a,time:vTime()})}
+function applyCtl(d){
+  applying=true;
+  try{
+    if(vEl){if(Math.abs(vEl.currentTime-d.time)>1.5)vEl.currentTime=d.time;d.a==='pause'?vEl.pause():vEl.play().catch(()=>{})}
+    else if(yt&&yt.seekTo){if(Math.abs(yt.getCurrentTime()-d.time)>1.5)yt.seekTo(d.time,true);d.a==='pause'?yt.pauseVideo():yt.playVideo()}
+  }catch(e){}
+  setTimeout(()=>applying=false,900);
+}
+function showVideo(v,t0){
+  killPlayer();$('vb').style.display='block';
+  if(v.k==='mp4'){
+    const e=document.createElement('video');e.src=v.url;e.controls=true;e.playsInline=true;e.style.cssText='width:100%;height:100%';
+    $('vp').appendChild(e);vEl=e;
+    e.onloadedmetadata=()=>{if(t0)e.currentTime=t0};
+    e.onplay=()=>ctl('play');e.onpause=()=>ctl('pause');
+  }else{
+    loadYT(()=>{$('vp').innerHTML='<div id="ytp"></div>';
+      yt=new YT.Player('ytp',{videoId:v.id,width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,start:Math.floor(t0||0)},
+        events:{onStateChange:ev=>{if(ev.data===1)ctl('play');if(ev.data===2)ctl('pause')}}})});
+  }
+}
+function killPlayer(){try{yt&&yt.destroy&&yt.destroy()}catch(e){}yt=null;vEl=null;$('vp').innerHTML=''}
+function closeVideo(remote){killPlayer();$('vb').style.display='none';cur=null;if(!remote)send({t:'stop'})}
+
+function shareRoom(){tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(invite())+'&text='+encodeURIComponent('بیا تو اتاق صوتی من 🎙️'))}
+function copyLink(){navigator.clipboard?.writeText(invite());toast('لینک کپی شد ✅')}
+function leaveRoom(){const r=lk;try{cur&&send({t:'stop'})}catch(e){}lk=null;try{r&&r.disconnect()}catch(e){}cleanup()}
+function cleanup(){lk=null;killPlayer();cur=null;$('vb').style.display='none';$('wp').style.display='none';
+  document.querySelectorAll('audio').forEach(a=>a.remove());$('feed').innerHTML='';$('res').innerHTML='';$('rm').style.display='none'}
+
 render();
 const sp=tg.initDataUnsafe?.start_param||new URLSearchParams(location.search).get('room');
 if(sp){go('voice');joinRoom(sp)}
