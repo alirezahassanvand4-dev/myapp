@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<title>App</title>
+<style>
+:root{--bg:#0e1118;--card:#171b26;--card2:#1e2331;--line:#262c3d;--txt:#eef0f6;--sub:#8b93a7;
+--a:#6c8cff;--a2:#8f6cff;--ok:#3ecf9a;--bad:#ff6b7a;--r:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,Vazirmatn,Tahoma,sans-serif;
+height:100vh;overflow:hidden;padding-top:env(safe-area-inset-top)}
+.view{display:none;height:calc(100vh - 78px - env(safe-area-inset-top));overflow-y:auto;padding:18px 16px 24px;animation:in .25s}
+.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:22px;margin-bottom:4px}h2{font-size:15px;margin:22px 0 10px;color:var(--sub);font-weight:600}
+.sub{color:var(--sub);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.hero{background:linear-gradient(135deg,#27325f,#3a2b69);border:0;padding:18px;position:relative;overflow:hidden}
+.hero b{font-size:26px;display:block;margin-top:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.game{display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:.15s}
+.game:active{transform:scale(.97)}
+.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--card2)}
+.btn{border:0;border-radius:14px;padding:13px 16px;font-size:15px;font-weight:600;color:#fff;
+background:linear-gradient(135deg,var(--a),var(--a2));width:100%;cursor:pointer}
+.btn.ghost{background:var(--card2);color:var(--txt)}.btn.red{background:var(--bad)}
+.btn:active{opacity:.85}
+input{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:13px;color:var(--txt);font-size:15px;outline:0}
+input:focus{border-color:var(--a)}
+.row{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border:0}.row .grow{flex:1}
+.chev{color:var(--sub)}
+.tabs{position:fixed;bottom:0;left:0;right:0;height:78px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));
+background:rgba(23,27,38,.92);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;gap:6px}
+.tab{flex:1;border:0;background:none;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;border-radius:16px}
+.tab span{font-size:22px}.tab.on{color:var(--a);background:rgba(108,140,255,.12)}
+.avatar{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--a2));display:grid;place-items:center;
+font-size:36px;overflow:hidden;margin:0 auto;position:relative}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.stat{text-align:center}.stat b{font-size:20px;display:block}
+.sw{width:46px;height:28px;border-radius:20px;background:var(--line);position:relative;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--ok)}.sw.on::after{right:21px}
+.vhero{text-align:center;padding:26px 16px;background:radial-gradient(circle at 50% 0,rgba(143,108,255,.35),transparent 70%),var(--card)}
+.pulse{width:92px;height:92px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:40px;
+background:linear-gradient(135deg,var(--a),var(--a2));box-shadow:0 0 0 0 rgba(108,140,255,.5);animation:p 2.4s infinite}
+@keyframes p{70%{box-shadow:0 0 0 26px rgba(108,140,255,0)}100%{box-shadow:0 0 0 0 rgba(108,140,255,0)}}
+.peers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.peer{text-align:center;padding:12px 6px;background:var(--card);border:1px solid var(--line);border-radius:18px;font-size:12px}
+.peer .avatar{width:54px;height:54px;font-size:22px;margin-bottom:6px}
+.peer.mute .avatar{filter:grayscale(1);opacity:.6}
+.ctrl{display:flex;gap:10px;justify-content:center;margin:6px 0 14px}
+.cbtn{width:56px;height:56px;border-radius:50%;border:0;background:var(--card2);color:#fff;font-size:22px}
+.cbtn.red{background:var(--bad)}.cbtn.off{background:#3a2330}
+.chat{display:flex;flex-direction:column;height:260px;padding:0;overflow:hidden}
+.msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:80%;padding:8px 12px;border-radius:16px;background:var(--card2);font-size:14px;word-break:break-word}
+.m small{display:block;color:var(--a);font-size:11px;margin-bottom:2px}
+.m.me{align-self:flex-start;background:linear-gradient(135deg,var(--a),var(--a2))}.m.me small{color:#dfe4ff}
+.send{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.send button{width:48px;border:0;border-radius:14px;background:var(--a);color:#fff;font-size:18px}
+#game-ov{position:fixed;inset:0;background:var(--bg);z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+.orb{width:190px;height:190px;border-radius:50%;border:0;font-size:70px;background:radial-gradient(circle at 30% 30%,#9db3ff,var(--a2));
+box-shadow:0 12px 50px rgba(108,140,255,.45);transition:transform .06s;user-select:none}
+.orb:active{transform:scale(.93)}
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);
+padding:10px 18px;border-radius:14px;font-size:13px;z-index:20;display:none}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section class="view on" id="home">
+  <h1>سلام <span id="hName"></span> 👋</h1>
+  <p class="sub">امروز چه کاری انجام بدیم؟</p>
+  <div class="card hero" style="margin-top:16px">
+    <span class="sub" style="color:#c9d0ff">بهترین امتیاز تو</span><b id="hScore">0</b>
+    <button class="btn" style="margin-top:14px;background:rgba(255,255,255,.18)" onclick="startGame()">⚡ شروع بازی سریع</button>
+  </div>
+
+  <h2>دسته‌بندی‌ها</h2>
+  <div class="grid">
+    <div class="card game" onclick="go('voice')"><div class="ico">🎙️</div><b>اتاق صوتی</b><span class="sub">گفتگوی زنده</span></div>
+    <div class="card game" onclick="startGame()"><div class="ico">🎮</div><b>بازی‌ها</b><span class="sub">کسب امتیاز</span></div>
+    <div class="card game" onclick="toast('به‌زودی 🎬')"><div class="ico">🎬</div><b>سرگرمی</b><span class="sub">به‌زودی</span></div>
+    <div class="card game" onclick="go('settings')"><div class="ico">🏆</div><b>رتبه‌بندی</b><span class="sub">پروفایل من</span></div>
+  </div>
+
+  <h2>بازی‌های معروف تلگرام</h2>
+  <div id="famous" class="grid"></div>
+</section>
+
+<!-- VOICE -->
+<section class="view" id="voice">
+  <div id="lobby">
+    <div class="card vhero">
+      <div class="pulse">🎙️</div>
+      <h1>اتاق صوتی</h1>
+      <p class="sub" style="margin-bottom:18px">با دوستات صحبت کن، بدون محدودیت</p>
+      <button class="btn" onclick="createRoom()">➕ ساخت اتاق جدید</button>
+    </div>
+    <h2>ورود با کد یا لینک</h2>
+    <div class="card" style="display:flex;gap:8px">
+      <input id="joinId" placeholder="کد اتاق را وارد کن" dir="ltr">
+      <button class="btn" style="width:90px" onclick="joinRoom($('joinId').value.trim())">ورود</button>
+    </div>
+  </div>
+
+  <div id="room" style="display:none">
+    <div class="card" style="display:flex;align-items:center;gap:10px">
+      <div class="grow" style="flex:1"><b>🔴 اتاق زنده</b><div class="sub" id="rid" dir="ltr"></div></div>
+      <button class="btn ghost" style="width:auto" onclick="shareRoom()">🔗 دعوت</button>
+    </div>
+    <div class="peers" id="peers"></div>
+    <div class="ctrl">
+      <button class="cbtn" id="muteBtn" onclick="toggleMute()">🎤</button>
+      <button class="cbtn" onclick="copyLink()">📋</button>
+      <button class="cbtn red" onclick="leaveRoom()">📞</button>
+    </div>
+    <div class="card chat">
+      <div class="msgs" id="msgs"></div>
+      <div class="send"><input id="chatIn" placeholder="پیام..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button onclick="sendChat()">➤</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="view" id="settings">
+  <div class="card" style="text-align:center">
+    <div class="avatar" id="pAv" onclick="$('avIn').click()"></div>
+    <input type="file" id="avIn" accept="image/*" hidden>
+    <p class="sub" style="margin:8px 0 12px">برای تغییر عکس لمس کن</p>
+    <input id="nameIn" placeholder="نام شما" maxlength="24">
+    <button class="btn" style="margin-top:10px" onclick="saveName()">ذخیره نام</button>
+    <div class="grid" style="margin-top:16px">
+      <div class="stat"><b id="sBest">0</b><span class="sub">بهترین امتیاز</span></div>
+      <div class="stat"><b id="sGames">0</b><span class="sub">تعداد بازی</span></div>
+    </div>
+  </div>
+
+  <h2>تنظیمات</h2>
+  <div class="card" style="padding:0">
+    <div class="row" onclick="tog('haptic')"><span>📳</span><span class="grow">لرزش</span><div class="sw" id="sw-haptic"></div></div>
+  </div>
+
+  <h2>پشتیبانی</h2>
+  <div class="card" style="padding:0">
+    <div class="row" onclick="tg.openTelegramLink('https://t.me/'+SUPPORT)"><span>💬</span><span class="grow">ارتباط با پشتیبانی</span><span class="chev">‹</span></div>
+    <div class="row" onclick="tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent('https://t.me/'+BOT))"><span>📢</span><span class="grow">دعوت دوستان</span><span class="chev">‹</span></div>
+    <div class="row" onclick="toast('نسخه 1.0.0')"><span>ℹ️</span><span class="grow">درباره اپ</span><span class="chev">‹</span></div>
+  </div>
+  <button class="btn ghost" style="margin-top:16px" onclick="if(confirm('همه اطلاعات پاک شود؟')){localStorage.clear();location.reload()}">🗑 بازنشانی اطلاعات</button>
+</section>
+
+<!-- GAME -->
+<div id="game-ov">
+  <div class="sub">زمان: <b id="gT">20</b> ثانیه</div>
+  <div style="font-size:54px;font-weight:700" id="gS">0</div>
+  <button class="orb" id="orb">⚡</button>
+  <button class="btn ghost" style="width:160px" onclick="endGame(true)">خروج</button>
+</div>
+
+<nav class="tabs">
+  <button class="tab on" data-v="home"><span>🏠</span>خانه</button>
+  <button class="tab" data-v="voice"><span>🎙️</span>اتاق صوتی</button>
+  <button class="tab" data-v="settings"><span>⚙️</span>تنظیمات</button>
+</nav>
+<div class="toast" id="toast"></div><script>
+/* ======== این سه تا را با اطلاعات خودت عوض کن ======== */
+const BOT="your_bot";          // یوزرنیم ربات بدون @
+const APP="app";               // شورت‌نیم مینی‌اپ در BotFather
+const SUPPORT="YOUR_SUPPORT";  // آیدی تلگرام پشتیبانی بدون @
+/* ==================================================== */
+
+const tg=Telegram.WebApp; tg.ready(); tg.expand();
+try{tg.setHeaderColor('#0e1118');tg.setBackgroundColor('#0e1118')}catch(e){}
+const $=id=>document.getElementById(id);
+const tu=tg.initDataUnsafe?.user||{};
+
+/* ---------- state ---------- */
+let S=Object.assign({name:tu.first_name||'کاربر',avatar:'',best:0,games:0,haptic:true},
+  JSON.parse(localStorage.getItem('app')||'{}'));
+const save=()=>localStorage.setItem('app',JSON.stringify(S));
+const hap=t=>{if(S.haptic)try{tg.HapticFeedback.impactOccurred(t||'light')}catch(e){}};
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2000)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function avatarHTML(a,n){return a?`<img src="${a}">`:esc((n||'?')[0])}
+
+/* ---------- nav ---------- */
+function go(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));hap()}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.v));
+
+/* ---------- render ---------- */
+function render(){
+  $('hName').textContent=S.name;$('hScore').textContent=S.best;
+  $('sBest').textContent=S.best;$('sGames').textContent=S.games;
+  $('pAv').innerHTML=avatarHTML(S.avatar,S.name);$('nameIn').value=S.name;
+  $('sw-haptic').classList.toggle('on',S.haptic);
+}
+function tog(k){S[k]=!S[k];save();render()}
+function saveName(){const v=$('nameIn').value.trim();if(!v)return toast('نام خالی است');S.name=v;save();render();toast('ذخیره شد ✅')}
+$('avIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;
+    const x=c.getContext('2d'),s=Math.min(im.width,im.height);
+    x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);S.avatar=c.toDataURL('image/jpeg',.8);save();render()};im.src=r.result};r.readAsDataURL(f)};
+
+/* ---------- famous games ---------- */
+[['🐹','Hamster Kombat','hamster_kombat_bot'],['🪙','Notcoin','notcoin_bot'],['🐱','Catizen','catizenbot'],
+ ['🌸','Blum','BlumCryptoBot'],['👆','TapSwap','tapswap_bot'],['❌','X Empire','empirebot']]
+.forEach(([i,n,u])=>{const d=document.createElement('div');d.className='card game';
+  d.innerHTML=`<div class="ico">${i}</div><b>${n}</b><span class="sub">باز کردن در تلگرام</span>`;
+  d.onclick=()=>tg.openTelegramLink('https://t.me/'+u);$('famous').appendChild(d)});
+
+/* ---------- tap game ---------- */
+let gs=0,gt=20,gi;
+function startGame(){gs=0;gt=20;$('gS').textContent=0;$('gT').textContent=gt;$('game-ov').style.display='flex';
+  clearInterval(gi);gi=setInterval(()=>{$('gT').textContent=--gt;if(gt<=0)endGame()},1000)}
+$('orb').onclick=()=>{gs++;$('gS').textContent=gs;hap('light')};
+function endGame(quit){clearInterval(gi);$('game-ov').style.display='none';
+  if(quit&&gt>0)return;S.games++;if(gs>S.best){S.best=gs;toast('🎉 رکورد جدید: '+gs)}else toast('امتیاز: '+gs);save();render()}
+
+/* ---------- voice room (WebRTC via PeerJS) ---------- */
+let peer,stream,conns={},users={},isHost=false,roomId='';
+const rtcCfg={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]}};
+async function mic(){if(stream)return true;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});return true}
+  catch(e){toast('دسترسی میکروفون داده نشد');return false}}
+function showRoom(){$('lobby').style.display='none';$('room').style.display='block';$('rid').textContent=roomId;renderPeers()}
+async function createRoom(){if(!await mic())return;roomId='r'+Math.random().toString(36).slice(2,8);isHost=true;
+  peer=new Peer(roomId,rtcCfg);setup();peer.on('open',showRoom);peer.on('error',e=>toast('خطا: '+e.type))}
+async function joinRoom(id){if(!id)return;if(!await mic())return;roomId=id;isHost=false;
+  peer=new Peer(rtcCfg);setup();
+  peer.on('open',()=>{showRoom();link(id)});peer.on('error',e=>toast('اتاق پیدا نشد'))}
+function setup(){
+  peer.on('connection',c=>wire(c));
+  peer.on('call',c=>{c.answer(stream);c.on('stream',s=>play(c.peer,s))});
+}
+function link(id){if(conns[id]||id===peer.id)return;const c=peer.connect(id);wire(c);
+  const call=peer.call(id,stream);call.on('stream',s=>play(id,s))}
+function wire(c){
+  c.on('open',()=>{conns[c.peer]=c;
+    c.send({t:'hi',name:S.name,avatar:S.avatar,muted:false});
+    if(isHost)c.send({t:'peers',list:Object.keys(conns).filter(x=>x!==c.peer)})});
+  c.on('data',d=>{
+    if(d.t==='hi'){users[c.peer]={name:d.name,avatar:d.avatar,muted:d.muted};renderPeers();sys(d.name+' وارد شد')}
+    if(d.t==='peers')d.list.forEach(link);
+    if(d.t==='chat')addMsg(d.name,d.text,false);
+    if(d.t==='mute'&&users[c.peer]){users[c.peer].muted=d.m;renderPeers()}});
+  c.on('close',()=>{const u=users[c.peer];if(u)sys(u.name+' خارج شد');delete conns[c.peer];delete users[c.peer];
+    document.getElementById('au'+c.peer)?.remove();renderPeers()});
+}
+function play(id,s){if(document.getElementById('au'+id))return;const a=document.createElement('audio');
+  a.id='au'+id;a.srcObject=s;a.autoplay=true;a.playsInline=true;document.body.appendChild(a)}
+function renderPeers(){const all=[{name:S.name+' (من)',avatar:S.avatar,muted:!stream?.getAudioTracks()[0]?.enabled},...Object.values(users)];
+  $('peers').innerHTML=all.map(u=>`<div class="peer ${u.muted?'mute':''}"><div class="avatar">${avatarHTML(u.avatar,u.name)}</div>${esc(u.name)}</div>`).join('')}
+function toggleMute(){const t=stream.getAudioTracks()[0];t.enabled=!t.enabled;
+  $('muteBtn').textContent=t.enabled?'🎤':'🔇';$('muteBtn').classList.toggle('off',!t.enabled);
+  broadcast({t:'mute',m:!t.enabled});renderPeers();hap()}
+function broadcast(d){Object.values(conns).forEach(c=>c.open&&c.send(d))}
+function sendChat(){const v=$('chatIn').value.trim();if(!v)return;broadcast({t:'chat',name:S.name,text:v});addMsg(S.name,v,true);$('chatIn').value=''}
+function addMsg(n,t,me){const d=document.createElement('div');d.className='m'+(me?' me':'');
+  d.innerHTML=`<small>${esc(n)}</small>${esc(t)}`;$('msgs').appendChild(d);$('msgs').scrollTop=1e9}
+function sys(t){const d=document.createElement('div');d.className='sub';d.style.textAlign='center';d.textContent=t;$('msgs').appendChild(d)}
+const inviteLink=()=>`https://t.me/${BOT}/${APP}?startapp=${roomId}`;
+function shareRoom(){tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(inviteLink())+'&text='+encodeURIComponent('بیا تو اتاق صوتی من 🎙️'))}
+function copyLink(){navigator.clipboard?.writeText(inviteLink());toast('لینک کپی شد ✅')}
+function leaveRoom(){Object.values(conns).forEach(c=>c.close());peer?.destroy();stream?.getTracks().forEach(t=>t.stop());
+  stream=null;conns={};users={};document.querySelectorAll('audio').forEach(a=>a.remove());
+  $('msgs').innerHTML='';$('room').style.display='none';$('lobby').style.display='block'}
+
+/* ---------- boot ---------- */
+render();
+const sp=tg.initDataUnsafe?.start_param||new URLSearchParams(location.search).get('room');
+if(sp){go('voice');joinRoom(sp)}
+</script>
+</body>
+</html>
